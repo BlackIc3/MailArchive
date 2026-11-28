@@ -1,0 +1,118 @@
+name: Release
+
+# Push a tag like v0.1.0 to build all platforms and publish a GitHub release.
+# Asset names carry no version so install scripts can use
+# https://github.com/<owner>/<repo>/releases/latest/download/<asset>.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - working-directory: web
+        run: npm ci && npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ui-dist
+          path: internal/server/ui/dist
+
+  linux-windows:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-dist
+          path: internal/server/ui/dist
+      - name: Build
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -eu
+          LDFLAGS="-s -w -X main.version=$VERSION"
+          mkdir -p out
+          for arch in amd64 arm64; do
+            d=$(mktemp -d)
+            GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "$LDFLAGS" -o "$d/mailarchive" ./cmd/mailarchive
+            cp web/public/favicon.svg "$d/mailarchive.svg"
+            tar -C "$d" -czf "out/MailArchive_linux_${arch}.tar.gz" mailarchive mailarchive.svg
+
+            d=$(mktemp -d)
+            GOOS=windows GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "$LDFLAGS -H windowsgui" -o "$d/MailArchive.exe" ./cmd/mailarchive
+            (cd "$d" && zip -q "$GITHUB_WORKSPACE/out/MailArchive_windows_${arch}.zip" MailArchive.exe)
+          done
+          ls -l out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bin-linux-windows
+          path: out/*
+
+  macos:
+    needs: web
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-dist
+          path: internal/server/ui/dist
+      - run: sh scripts/package-macos.sh "${{ github.ref_name }}" out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bin-macos
+          path: out/*.zip
+
+  publish:
+    needs: [linux-windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: bin-*
+          path: out
+          merge-multiple: true
+      - name: Checksums, signature, install scripts
+        env:
+          # Optional: sign checksums.txt with minisign if these secrets are set.
+          MINISIGN_KEY: ${{ secrets.MINISIGN_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          set -eu
+          cp scripts/install.sh scripts/install.ps1 out/
+          cd out
+          sha256sum MailArchive_* > checksums.txt
+          cat checksums.txt
+          if [ -n "${MINISIGN_KEY:-}" ]; then
+            sudo apt-get install -y -qq minisign
+            printf '%s' "$MINISIGN_KEY" > "$RUNNER_TEMP/minisign.key"
+            printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$RUNNER_TEMP/minisign.key" -m checksums.txt
+            rm "$RUNNER_TEMP/minisign.key"
+          fi
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" --generate-notes out/*

@@ -1,0 +1,18 @@
+# Build output
+/dist/
+/out/
+/internal/server/ui/dist/
+*.exe
+*.test
+
+# Dependencies
+/web/node_modules/
+
+# Local development data (dev mode keeps its config, archive and test mails here)
+/.dev/
+
+# Editor / tool settings
+/.claude/
+/.idea/
+/.vscode/
+.DS_Store

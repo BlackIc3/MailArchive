@@ -1,0 +1,513 @@
+:root {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f6f8fb;
+  --surface-3: #eaeef4;
+  --border: #dde3ec;
+  --border-strong: #c3ccd9;
+  --text: #0f172a;
+  --text-2: #334155; /* secondary body text */
+  --text-muted: #5a6779; /* ≥ 5.5:1 on surfaces */
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #e3ecfe;
+  --accent-text: #1e40af;
+  --focus-ring: 0 0 0 3px rgb(37 99 235 / 0.28);
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --warning-text: #854d0e;
+  --tip-bg: #0f172a;
+  --tip-text: #f8fafc;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 3px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.06);
+  --shadow-lg: 0 20px 50px rgb(15 23 42 / 0.22);
+  --control-h: 2.25rem;
+  --control-h-sm: 1.9rem;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+/* Dark palette: set by the theme setting (see lib/theme.ts and public/theme.js). */
+:root[data-theme='dark'] {
+  --bg: #0a0f1c;
+  --surface: #121a2b;
+  --surface-2: #172134;
+  --surface-3: #1f2b40;
+  --border: #2a3750;
+  --border-strong: #3d4c68;
+  --text: #e8edf5;
+  --text-2: #c5cfdd;
+  --text-muted: #9aa8bc;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: #1b2f57;
+  --accent-text: #c7dbff;
+  --focus-ring: 0 0 0 3px rgb(96 165 250 / 0.35);
+  --success: #4ade80;
+  --success-soft: #0f2e1d;
+  --danger: #f87171;
+  --danger-soft: #3b1212;
+  --warning: #fbbf24;
+  --warning-soft: #36230a;
+  --warning-text: #fcd34d;
+  --tip-bg: #e8edf5;
+  --tip-text: #0f172a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 6px 16px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 20px 50px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+
+button,
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--control-h);
+  cursor: pointer;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  padding: 0 0.9rem;
+  font-weight: 500;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s,
+    box-shadow 0.12s;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+a.button {
+  text-decoration: none;
+  color: inherit;
+}
+button.primary,
+a.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  box-shadow: var(--shadow);
+}
+button.primary:hover:not(:disabled),
+a.button.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+button.secondary,
+a.button.secondary {
+  box-shadow: var(--shadow);
+}
+button.secondary:hover:not(:disabled),
+a.button.secondary:hover {
+  background: var(--surface-2);
+  border-color: var(--text-muted);
+}
+button.ghost,
+a.button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+}
+button.ghost:hover:not(:disabled),
+a.button.ghost:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+button.danger {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border-strong));
+  color: var(--danger);
+}
+button.danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+button.ghost.danger {
+  border-color: transparent;
+  background: transparent;
+}
+button.ghost.danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+button.link {
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 0;
+  color: var(--accent);
+  box-shadow: none;
+}
+button.link:hover {
+  text-decoration: underline;
+}
+button.sm,
+a.button.sm {
+  min-height: var(--control-h-sm);
+  padding: 0 0.65rem;
+  font-size: 0.85rem;
+}
+/* Square icon-only button (always with aria-label + data-tip). */
+button.icon,
+a.button.icon {
+  min-height: 0;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+button.icon.sm,
+a.button.icon.sm {
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+}
+button.icon:hover:not(:disabled),
+a.button.icon:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+button.icon.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* --- Form controls ------------------------------------------------------- */
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+input,
+select,
+textarea {
+  min-height: var(--control-h);
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 400;
+  font-size: 0.92rem;
+  width: 100%;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  min-height: 0;
+  width: auto;
+  accent-color: var(--accent);
+}
+input:hover:not(:disabled):not(:focus),
+select:hover:not(:disabled):not(:focus) {
+  border-color: var(--text-muted);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* --- Shared building blocks --------------------------------------------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.card-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.card-head .grow {
+  flex: 1;
+}
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.card-foot .grow {
+  flex: 1;
+  min-width: 8rem;
+}
+
+/* Small status pill. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.pill.ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.pill.warn {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+.pill.accent {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.pill.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Segmented control. */
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--radius);
+  background: var(--surface-3);
+}
+.seg button {
+  min-height: calc(var(--control-h-sm) - 4px);
+  padding: 0 0.7rem;
+  border: none;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  box-shadow: none;
+}
+.seg button:hover:not(.on) {
+  color: var(--text);
+}
+.seg button.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: 600 0.72rem/1 var(--mono);
+  color: var(--text-muted);
+  background: var(--surface);
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: var(--surface-3);
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+}
+
+/* Callouts: one line, icon first. */
+.note,
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+}
+.callout.info {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.callout .icon {
+  margin-top: 0.15rem;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1.5rem;
+  color: var(--text-muted);
+}
+.empty-state .empty-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+.empty-state h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+.empty-state p {
+  margin: 0;
+  max-width: 26rem;
+}
+
+.skeleton {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-2) 50%, var(--surface-3) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+.small {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.error {
+  color: var(--danger);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
